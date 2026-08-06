@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Fio Resistivo — Coleiras Térmicas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --graphite:#1b1c1e;
+    --graphite-2:#242628;
+    --panel:#2c2e31;
+    --line:#3a3d41;
+    --ember:#ff5a2d;
+    --ember-dim:#7a3620;
+    --coil:#ffb347;
+    --ok:#5ec98f;
+    --warn:#e8b93f;
+    --danger:#ff5a5a;
+    --text:#eceae6;
+    --text-dim:#9a9da2;
+    --text-mute:#8b8e92;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #2a2723 0%, transparent 45%),
+      var(--graphite);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 80px;}
+
+  header.hero{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px;margin-bottom:30px;flex-wrap:wrap;gap:14px;
+  }
+  nav.tabs{display:flex;gap:8px;margin-bottom:22px;}
+  nav.tabs a{
+    font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:8px;text-decoration:none;color:var(--text-mute);
+    border:1px solid var(--line);background:var(--graphite-2);
+  }
+  nav.tabs a.active{color:var(--graphite);background:var(--coil);border-color:var(--coil);}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ember);margin:0 0 8px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:clamp(26px,3.6vw,40px);
+    margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  h1 span{color:var(--coil);}
+  .sub{color:var(--text-mute);font-size:14px;max-width:460px;line-height:1.5;margin-top:10px;}
+
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:22px;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 24px;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 16px;
+    display:flex;align-items:center;gap:10px;color:var(--text);
+  }
+  .card h2 .num{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ember);
+    border:1px solid var(--ember-dim);background:rgba(255,90,45,.08);
+    padding:2px 7px;border-radius:5px;
+  }
+
+  label{display:block;font-size:12px;color:var(--text-mute);margin-bottom:5px;margin-top:14px;}
+  label:first-of-type{margin-top:0;}
+  input[type=number], select{
+    width:100%;background:var(--graphite-2);border:1px solid var(--line);color:var(--text);
+    font-family:'JetBrains Mono',monospace;font-size:15px;padding:9px 10px;border-radius:8px;
+    outline:none;transition:border-color .15s;
+  }
+  input[type=number]:focus, select:focus{border-color:var(--ember);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .hint{font-size:11px;color:var(--text-mute);margin-top:4px;}
+
+  .status-banner{
+    margin-top:20px;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600;
+    font-family:'Space Grotesk',sans-serif;display:flex;align-items:center;gap:9px;
+  }
+  .status-ok{background:rgba(94,201,143,.1);border:1px solid rgba(94,201,143,.35);color:var(--ok);}
+  .status-warn{background:rgba(232,185,63,.1);border:1px solid rgba(232,185,63,.35);color:var(--warn);}
+  .status-danger{background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.35);color:var(--danger);}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;}
+
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+  @media(max-width:640px){.results{grid-template-columns:repeat(2,1fr);}}
+  .stat{
+    background:var(--graphite-2);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;
+  }
+  .stat .k{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.05em;}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;margin-top:4px;color:var(--coil);}
+  .stat .u{font-size:11px;color:var(--text-mute);margin-left:3px;}
+
+  table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  th{color:var(--text-mute);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.03em;}
+  tr.match td{background:rgba(255,90,45,.12);color:var(--coil);font-weight:600;}
+  .tablewrap{overflow-x:auto;}
+
+  .note{
+    font-size:12px;color:var(--text-mute);line-height:1.6;background:var(--graphite-2);
+    border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:16px;
+  }
+  .note b{color:var(--text);}
+  .flag{color:var(--ember);font-weight:600;}
+
+  .divider{height:1px;background:var(--line);margin:26px 0;}
+
+  footer{margin-top:36px;color:var(--text-mute);font-size:11px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="index.html">&larr; Início</a>
+    <a href="calculadora-fio-resistivo.html" class="active">Coleira de Mica</a>
+    <a href="calculadora-tubular.html">Resistência Tubular</a>
+    <a href="calculadora-corte-chapa.html">Corte de Chapa</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Sistema de Produção · Coleiras Térmicas</p>
+      <h1>Calculadora de <span>Fio Resistivo</span></h1>
+      <p class="sub">Dimensiona a resistência (fio ou fita) ideal para a potência, tensão e área de cada coleira, a partir da mesma lógica da planilha original — organizada e com as lacunas de fórmula corrigidas.</p>
+    </div>
+  </header>
+
+  <!-- PEÇA: nome / salvar / buscar -->
+  <div class="card" style="margin-bottom:22px;">
+    <h2><span class="num">•</span> Peça</h2>
+    <div class="row2">
+      <div>
+        <label for="nomePeca">Nome da peça</label>
+        <input type="text" id="nomePeca" placeholder="ex: coleira forno X 220V">
+      </div>
+      <div>
+        <label for="buscaPeca">Buscar peça salva</label>
+        <input type="text" id="buscaPeca" placeholder="digite para filtrar...">
+      </div>
+    </div>
+    <div id="listaPecas" style="margin-top:10px;"></div>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap;">
+      <button id="btnSalvarPeca" style="background:var(--coil);color:var(--graphite);border:none;border-radius:8px;padding:11px 18px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">Salvar peça</button>
+      <span id="statusSalvarPeca" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-mute);"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL -->
+    <div class="card">
+      <h2><span class="num">01</span> Parâmetros da coleira</h2>
+
+      <div class="row2">
+        <div>
+          <label for="comp">Comprimento (mm)</label>
+          <input type="number" id="comp" value="212" step="0.1">
+        </div>
+        <div>
+          <label for="larg">Largura (mm)</label>
+          <input type="number" id="larg" value="80" step="0.1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="watts">Potência desejada (W)</label>
+          <input type="number" id="watts" value="800" step="1">
+        </div>
+        <div>
+          <label for="tensao">Tensão (V)</label>
+          <input type="number" id="tensao" value="220" step="1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="wcm">W/cm² desejado</label>
+          <input type="number" id="wcm" value="4" step="0.1">
+        </div>
+        <div>
+          <label for="grau">Grau (temperatura)</label>
+          <select id="grau">
+            <option value="200">200°</option>
+            <option value="400" selected>400°</option>
+            <option value="600">600°</option>
+            <option value="800">800°</option>
+            <option value="1000">1000°</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="fio">Fio selecionado (Ω/m)</label>
+      <select id="fio"></select>
+      <div class="hint">Ao trocar o grau, a tabela ao lado destaca automaticamente qual fio da tabela cobre a amperagem calculada.</div>
+
+      <div id="statusBanner" class="status-banner status-ok"><span class="dot"></span><span id="statusText"></span></div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div class="card">
+      <h2><span class="num">02</span> Resultado do dimensionamento</h2>
+
+      <div class="results">
+        <div class="stat"><div class="k">Resistência necessária</div><div class="v" id="rOhms">–</div><span class="u">Ω</span></div>
+        <div class="stat"><div class="k">Corrente (A)</div><div class="v" id="rAmp">–</div><span class="u">A</span></div>
+        <div class="stat"><div class="k">Fio necessário</div><div class="v" id="rMetro">–</div><span class="u">m</span></div>
+        <div class="stat"><div class="k">Linhas (voltas)</div><div class="v" id="rLinhas">–</div></div>
+        <div class="stat"><div class="k">Abertura entre espiras</div><div class="v" id="rAbertura">–</div><span class="u">mm</span></div>
+        <div class="stat"><div class="k">Peso estimado de fio</div><div class="v" id="rPeso">–</div><span class="u">g</span></div>
+      </div>
+
+      <div class="row2" style="margin-bottom:6px">
+        <div class="stat"><div class="k">Resistência mín. (potência +10%)</div><div class="v" id="rOhmMin" style="font-size:16px">–</div><span class="u">Ω</span></div>
+        <div class="stat"><div class="k">Resistência máx. (potência −10%)</div><div class="v" id="rOhmMax" style="font-size:16px">–</div><span class="u">Ω</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2 style="margin-bottom:10px"><span class="num">03</span> Tabela de fios — Amperagem por grau</h2>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fio (Ω/m)</th><th>200°</th><th>400°</th><th>600°</th><th>800°</th><th>1000°</th><th>g/m</th></tr></thead>
+        <tbody id="tabelaFio"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <h2><span class="num">04</span> Cadastrar novo fio</h2>
+    <p class="sub" style="margin-top:0">Fios de fornecedores diferentes chegam com resistência ôhmica própria. Cadastre aqui pra usar exatamente o valor real, em vez de aproximar pela tabela padrão.</p>
+
+    <div class="row2">
+      <div>
+        <label for="novoOhm">Resistência do fio (Ω/m)</label>
+        <input type="number" id="novoOhm" step="0.001" placeholder="ex: 6.8">
+      </div>
+      <div>
+        <label for="novoNome">Apelido / lote (opcional)</label>
+        <input type="text" id="novoNome" placeholder="ex: bobina lote 452">
+      </div>
+    </div>
+
+    <label style="margin-top:16px">Amperagem máxima por grau (opcional — deixe em branco o que não souber)</label>
+    <div class="row2" style="grid-template-columns:repeat(5,1fr);gap:8px;">
+      <div><label style="margin:0 0 4px">200°</label><input type="number" id="novoA200" step="0.01"></div>
+      <div><label style="margin:0 0 4px">400°</label><input type="number" id="novoA400" step="0.01"></div>
+      <div><label style="margin:0 0 4px">600°</label><input type="number" id="novoA600" step="0.01"></div>
+      <div><label style="margin:0 0 4px">800°</label><input type="number" id="novoA800" step="0.01"></div>
+      <div><label style="margin:0 0 4px">1000°</label><input type="number" id="novoA1000" step="0.01"></div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label for="novoPeso">Peso (g/metro, opcional)</label>
+        <input type="number" id="novoPeso" step="0.001" placeholder="ex: 1.1">
+      </div>
+      <div style="align-self:end;">
+        <button id="btnAddFio" style="width:100%;background:var(--ember);color:#1b1c1e;border:none;border-radius:8px;padding:11px 14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">+ Cadastrar fio</button>
+      </div>
+    </div>
+    <div class="hint" id="addFioMsg"></div>
+
+    <div class="divider"></div>
+
+    <h2 style="margin-bottom:10px;font-size:14px;">Fios cadastrados por você</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Nome</th><th>Ω/m</th><th>200°</th><th>400°</th><th>600°</th><th>800°</th><th>1000°</th><th>g/m</th><th></th></tr></thead>
+      <tbody id="tabelaCustom"></tbody>
+    </table>
+    </div>
+    <div class="hint">Salvo automaticamente neste navegador — some se você limpar os dados do site.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <h2><span class="num">05</span> Verificação de potência final (Ω real de catálogo)</h2>
+    <div class="row2">
+      <div>
+        <label for="rReal">Resistência real disponível (Ω)</label>
+        <input type="number" id="rReal" value="11.4" step="0.01">
+        <div class="hint">Depois de calcular o fio/comprimento, confirme aqui o valor real da resistência de catálogo mais próxima e veja a potência final de fato entregue.</div>
+      </div>
+      <div class="stat" style="align-self:end">
+        <div class="k">Potência final real</div>
+        <div class="v" id="rPotenciaFinal">–</div><span class="u">W</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px;">
+    <h2><span class="num">06</span> Sincronismo do bobinamento — mandril × carrinho (enrolar na máquina)</h2>
+    <p class="sub" style="margin-top:0">
+      Essa seção é o cálculo pra <b style="color:var(--text)">enrolar na máquina</b> (o de cima, na seção 02, é a referência de quem enrola à mão).
+      A peça (placa de mica) é presa no mandril e o <b style="color:var(--text)">comprimento</b> usado é o mesmo campo "Comprimento (mm)" da seção 01 —
+      é a distância que o carrinho precisa percorrer até o outro lado. O <b style="color:var(--text)">fio</b> é o mesmo selecionado na seção 01,
+      e a quantidade a enrolar é o "Fio necessário" calculado na seção 02. <b style="color:var(--text)">R.1</b> é a escala de rotação do motor do mandril (0–10)
+      e <b style="color:var(--text)">R.2</b> é a escala do motor do carrinho. O sistema divide esse cálculo entre as duas velocidades para que,
+      respeitando a abertura (passo entre espiras) já calculada, o carrinho chegue no final exatamente quando o mandril tiver enrolado
+      toda a extensão de fio — entregando a resistência ôhmica certa na peça.
+    </p>
+
+    <div class="results" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px;">
+      <div class="stat"><div class="k">Comprimento da peça (mandril)</div><div class="v" id="syncComp" style="font-size:17px">–</div><span class="u">mm</span></div>
+      <div class="stat"><div class="k">Fio a enrolar</div><div class="v" id="syncFio" style="font-size:17px">–</div><span class="u">m</span></div>
+      <div class="stat"><div class="k">Abertura entre espiras</div><div class="v" id="syncAbertura" style="font-size:17px">–</div><span class="u">mm</span></div>
+      <div class="stat"><div class="k">Voltas necessárias</div><div class="v" id="syncLinhas" style="font-size:17px">–</div></div>
+    </div>
+
+    <label for="r1select">Escala do mandril (R.1)</label>
+    <select id="r1select"></select>
+
+    <div class="results" style="grid-template-columns:repeat(2,1fr);margin-top:16px;">
+      <div class="stat"><div class="k">Tempo do mandril (R.1)</div><div class="v" id="syncTempo1" style="font-size:18px">–</div><span class="u">s</span></div>
+      <div class="stat" style="border-color:var(--ember)"><div class="k">Carrinho recomendado (R.2)</div><div class="v" id="syncR2" style="color:var(--ember)">–</div></div>
+    </div>
+    <div class="status-banner status-ok" id="syncBanner" style="margin-top:14px"><span class="dot"></span><span id="syncText"></span></div>
+
+    <div class="divider"></div>
+
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Mandril R.1</th><th>Tempo / volta (s)</th><th>Tempo total mandril</th><th>Carrinho R.2</th><th>Tempo / mm (s)</th><th>Tempo total carrinho</th></tr></thead>
+      <tbody id="tabelaTempo"></tbody>
+    </table>
+    </div>
+    <div class="hint">A linha destacada é a escala de carrinho (R.2) cujo tempo total mais se aproxima do tempo total do mandril na escala R.1 escolhida acima.</div>
+  </div>
+
+  <footer>Cálculos replicados e corrigidos a partir de "calculo_de_de_produção_de_coleiras_Oficial____com_macro.xlsm" · uso interno de produção</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+// ---- Conexão com banco de dados (Supabase) — configurado em config.js ----
+const db = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL && SUPABASE_URL !== 'COLOQUE_AQUI')
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+if(!db) console.warn('Supabase não configurado ainda — edite config.js com sua URL e chave.');
+
+// ---- Wire table: [ohmsPerMeter, amp200, amp400, amp600, amp800, amp1000, gPerMeter] ----
+const wireTable = [
+  [2.5, 3.1, 4.8, 6.9, 9.1, 11.7, 3.3],
+  [3.5, 2.55, 4, 5.7, 7.5, 9.65, 2.6],
+  [4.3, 2.15, 3.4, 4.8, 6.3, 8.2, 2.1],
+  [5.5, 1.8, 2.85, 4.05, 5.35, 6.9, 1.65],
+  [7, 1.55, 2.85, 3.45, 4.55, 5.85, 1.3],
+  [8.6, 1.28, 2, 2.85, 3.75, 4.82, 1.05],
+  [11, 1.08, 1.7, 2.4, 3.15, 4.1, 0.825],
+  [14, 0.9, 1.43, 2.02, 2.68, 3.45, 0.65],
+  [17.3, 0.78, 1.2, 1.73, 2.28, 2.92, 0.525],
+  [22.1, 0.64, 1, 1.43, 1.88, 2.41, 0.4125],
+  [28, 0.54, 0.85, 1.2, 1.58, 2.05, 0.325],
+  [34.6, 0.45, 0.71, 1.01, 1.34, 1.73, 0.262],
+  [44.2, 0.39, 0.6, 0.86, 1.14, 1.46, 0.206],
+  [56, 0.32, 0.5, 0.71, 0.93, 1.03, 0.162],
+  [69, 0.27, 0.43, 0.6, 0.79, 1.03, 0.131],
+  [88.4, 0.23, 0.36, 0.51, 0.67, 0.86, 0.103],
+  [112, 0.19, 0.3, 0.43, 0.57, 0.73, 0.081],
+  [138.4, 0.16, 0.25, 0.36, 0.47, 0.6, 0.065],
+  [176.8, 0.13, 0.21, 0.3, 0.39, 0.51, 0.051],
+  [224, 0.11, 0.18, 0.25, 0.33, 0.43, 0.04],
+];
+const grauCols = {200:1, 400:2, 600:3, 800:4, 1000:5};
+
+// ---- Custom wires cadastrados pelo usuário: {id, nome, ohm, a200, a400, a600, a800, a1000, peso} ----
+let customWires = [];
+
+async function loadCustomWires(){
+  if(!db){ customWires = []; return; }
+  try{
+    const { data, error } = await db.from('coleira_fios_customizados').select('*').order('id');
+    if(error) throw error;
+    customWires = (data||[]).map(r => ({ id:r.id, nome:r.nome, ohm:r.ohm, a200:r.a200, a400:r.a400, a600:r.a600, a800:r.a800, a1000:r.a1000, peso:r.peso }));
+  }catch(e){
+    console.error('Falha ao carregar fios cadastrados:', e);
+    customWires = [];
+  }
+}
+
+async function saveCustomWireToDb(wire){
+  if(!db) return;
+  try{
+    await db.from('coleira_fios_customizados').insert({
+      nome:wire.nome, ohm:wire.ohm, a200:wire.a200, a400:wire.a400,
+      a600:wire.a600, a800:wire.a800, a1000:wire.a1000, peso:wire.peso
+    });
+  }catch(e){ console.error('Falha ao salvar fio cadastrado:', e); }
+}
+
+async function deleteCustomWireFromDb(id){
+  if(!db) return;
+  try{ await db.from('coleira_fios_customizados').delete().eq('id', id); }
+  catch(e){ console.error('Falha ao remover fio cadastrado:', e); }
+}
+
+// wireTable "efetiva" usada em todos os cálculos: padrão + cadastrados, ordenada por Ω/m
+function fullWireTable(){
+  const custom = customWires.map(c => [c.ohm, c.a200||0, c.a400||0, c.a600||0, c.a800||0, c.a1000||0, c.peso||0, c.nome, true]);
+  const base = wireTable.map(w => [...w, null, false]);
+  return [...base, ...custom].sort((a,b)=>a[0]-b[0]);
+}
+
+// ---- Time table: [R1, tempoPorLinha, R2, tempoPorMm] ----
+const timeTable = [
+  [10, 0.43, 10, 0.1229],
+  [9, 0.48, 9, 0.1698],
+  [8, 0.5, 8, 0.1883],
+  [7, 0.58, 7, 0.2197],
+  [6, 0.75, 6, 0.2613],
+  [5, 0.86, 5, 0.3218],
+  [4, 1.0, 4, 0.4373],
+  [3, 1.5, 3, 0.6004],
+  [2, 2.0, 2, 1.2004],
+];
+
+const $ = id => document.getElementById(id);
+
+function fill(id, v, dec=2){ $(id).textContent = (isFinite(v) ? v.toFixed(dec) : '–'); }
+
+function populateFioSelect(){
+  const sel = $('fio');
+  const prev = sel.value;
+  const all = fullWireTable();
+  sel.innerHTML = all.map(w => `<option value="${w[0]}">${w[0]} Ω/m${w[7]?` — ${w[7]}`:''}</option>`).join('');
+  sel.value = all.some(w=>String(w[0])===prev) ? prev : "7";
+}
+
+function renderTabelaFio(grau, ampNecessario){
+  const col = grauCols[grau];
+  const all = fullWireTable();
+  const rows = all.map((w,i)=>{
+    const amp = w[col];
+    const isMatch = ampNecessario!=null && amp>0 &&
+      (ampNecessario <= amp) &&
+      (i===0 || ampNecessario > all[i-1][col]);
+    return `<tr class="${isMatch?'match':''}"><td>${w[0]}${w[7]?` <span style="color:var(--text-mute);font-size:10px">(${w[7]})</span>`:''}</td>` +
+      [1,2,3,4,5].map(c=>`<td>${w[c]===0?'—':w[c]}</td>`).join('') +
+      `<td>${w[6]||'—'}</td></tr>`;
+  }).join('');
+  $('tabelaFio').innerHTML = rows;
+}
+
+function renderTabelaCustom(){
+  const tbody = $('tabelaCustom');
+  if(!customWires.length){
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-mute);padding:14px 0;">Nenhum fio cadastrado ainda.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = customWires.map(c=>`
+    <tr>
+      <td style="text-align:left">${c.nome || '—'}</td>
+      <td>${c.ohm}</td><td>${c.a200||'—'}</td><td>${c.a400||'—'}</td><td>${c.a600||'—'}</td>
+      <td>${c.a800||'—'}</td><td>${c.a1000||'—'}</td><td>${c.peso||'—'}</td>
+      <td><button data-id="${c.id}" class="btnDelFio" style="background:none;border:1px solid var(--line);color:var(--danger);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;">remover</button></td>
+    </tr>`).join('');
+  tbody.querySelectorAll('.btnDelFio').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.id;
+      customWires = customWires.filter(c=>String(c.id)!==id);
+      await deleteCustomWireFromDb(id);
+      populateFioSelect();
+      renderTabelaCustom();
+      calcular();
+    });
+  });
+}
+
+function populateR1Select(){
+  const sel = $('r1select');
+  sel.innerHTML = timeTable.map(t => `<option value="${t[0]}">Escala ${t[0]}</option>`).join('');
+  sel.value = "5";
+}
+
+function renderTabelaTempo(linhas, comprimento, metroFio, abertura){
+  const r1chosen = parseFloat($('r1select').value);
+  const linhaEscolhida = timeTable.find(t=>t[0]===r1chosen);
+  const tempo1 = linhas * linhaEscolhida[1];
+
+  // acha o R.2 cujo tempo total mais se aproxima do tempo1 (sincronismo mandril x carrinho)
+  let melhor = null, melhorDiff = Infinity;
+  timeTable.forEach(t=>{
+    const tempo2 = comprimento * t[3];
+    const diff = Math.abs(tempo2 - tempo1);
+    if(diff < melhorDiff){ melhorDiff = diff; melhor = t; }
+  });
+
+  $('tabelaTempo').innerHTML = timeTable.map(t=>{
+    const total1 = linhas * t[1];
+    const total2 = comprimento * t[3];
+    const isR2Match = t[2]===melhor[2];
+    return `<tr class="${isR2Match?'match':''}"><td>${t[0]}</td><td>${t[1]}</td><td>${total1.toFixed(2)} s</td>` +
+           `<td>${t[2]}</td><td>${t[3]}</td><td>${total2.toFixed(2)} s</td></tr>`;
+  }).join('');
+
+  fill('syncComp', comprimento, 1);
+  fill('syncFio', metroFio, 3);
+  fill('syncAbertura', abertura, 2);
+  fill('syncLinhas', linhas, 1);
+  $('syncTempo1').textContent = tempo1.toFixed(2);
+  $('syncR2').textContent = `Escala ${melhor[2]}`;
+
+  const banner = $('syncBanner'), text = $('syncText');
+  const tempo2Melhor = comprimento * melhor[3];
+  if(melhorDiff <= tempo1*0.05){
+    banner.className='status-banner status-ok';
+    text.textContent = `Sincronizado: carrinho na escala ${melhor[2]} termina em ${tempo2Melhor.toFixed(2)}s, contra ${tempo1.toFixed(2)}s do mandril — diferença de ${melhorDiff.toFixed(2)}s. Nos ${comprimento.toFixed(1)}mm da peça entram ${linhas.toFixed(1)} voltas, consumindo ${metroFio.toFixed(3)}m de fio na abertura de ${abertura.toFixed(2)}mm.`;
+  } else {
+    banner.className='status-banner status-warn';
+    text.textContent = `Melhor opção é a escala ${melhor[2]} do carrinho (${tempo2Melhor.toFixed(2)}s), mas ainda fica ${melhorDiff.toFixed(2)}s longe do tempo do mandril (${tempo1.toFixed(2)}s) — o passo entre espiras pode sair diferente dos ${abertura.toFixed(2)}mm calculados.`;
+  }
+}
+
+function calcular(){
+  const comp = parseFloat($('comp').value);
+  const larg = parseFloat($('larg').value);
+  const watts = parseFloat($('watts').value);
+  const tensao = parseFloat($('tensao').value);
+  const wcmAlvo = parseFloat($('wcm').value);
+  const grau = parseInt($('grau').value);
+  const fioSelecionado = parseFloat($('fio').value);
+
+  // Ohm's law chain (same as planilha: E7, D7, C7, B7, A7)
+  const ampNecessario = watts / tensao;              // D7
+  const ohmsNecessario = (tensao*tensao) / watts;     // E7
+  const ohmMin = (tensao*tensao) / (watts*1.1);       // E8 — tolerância +10% potência
+  const ohmMax = (tensao*tensao) / (watts*0.9);       // E9 — tolerância -10% potência
+
+  const metroFio = ohmsNecessario / fioSelecionado;   // C7 = E7/D2
+  const mmFio = metroFio * 1000;                      // C13
+
+  const linhas = mmFio / larg / 2;                    // B7 = C13/B2/2 (bobinado "2 por 1")
+  const abertura = comp / linhas;                      // A7 = A2/B7
+
+  const areaCm2 = (comp*larg)/100;                    // A13
+  const wattsMaxArea = areaCm2 * wcmAlvo;              // A10 = area * wcm alvo
+  const wcmReal = watts / areaCm2;                     // B10 = watts real / area
+
+  const pesoFio = metroFio * (fullWireTable().find(w=>w[0]===fioSelecionado)?.[6] ?? 0);
+
+  fill('rOhms', ohmsNecessario);
+  fill('rAmp', ampNecessario);
+  fill('rMetro', metroFio, 3);
+  fill('rLinhas', linhas, 1);
+  fill('rAbertura', abertura, 2);
+  fill('rPeso', pesoFio, 1);
+  fill('rOhmMin', ohmMin);
+  fill('rOhmMax', ohmMax);
+
+  // status banner — replicates C4 (Ótima / watts muito forte)
+  const banner = $('statusBanner'), text = $('statusText');
+  if(watts > wattsMaxArea){
+    banner.className='status-banner status-danger';
+    text.textContent = `Potência muito forte para a área: pede ${watts}W, área suporta até ${wattsMaxArea.toFixed(0)}W em ${wcmAlvo} W/cm². Real: ${wcmReal.toFixed(2)} W/cm².`;
+  } else if (watts > wattsMaxArea*0.9){
+    banner.className='status-banner status-warn';
+    text.textContent = `No limite: ${wcmReal.toFixed(2)} W/cm² (alvo ${wcmAlvo}). Margem pequena.`;
+  } else {
+    banner.className='status-banner status-ok';
+    text.textContent = `Dimensionamento ótimo: ${wcmReal.toFixed(2)} W/cm² dentro do alvo de ${wcmAlvo} W/cm².`;
+  }
+
+  renderTabelaFio(grau, ampNecessario);
+  renderTabelaTempo(linhas, comp, metroFio, abertura);
+}
+
+async function init(){
+  await loadCustomWires();
+  populateFioSelect();
+  populateR1Select();
+  renderTabelaCustom();
+  calcular();
+  fill('rPotenciaFinal', (parseFloat($('tensao').value)**2)/parseFloat($('rReal').value), 1);
+}
+
+// ==================================================
+// PEÇA: salvar / buscar / carregar (tabela: pecas_coleira)
+// ==================================================
+const CAMPOS_PECA_COLEIRA = ['comp','larg','watts','tensao','wcm','grau','fio','r1select','rReal'];
+
+async function salvarPecaAtual(){
+  const nome = $('nomePeca').value.trim();
+  const status = $('statusSalvarPeca');
+  if(!nome){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Digite um nome para a peça antes de salvar.';
+    return;
+  }
+  if(!db){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Banco de dados não configurado ainda (veja config.js).';
+    return;
+  }
+  const dados = {};
+  CAMPOS_PECA_COLEIRA.forEach(id => { if($(id)) dados[id] = $(id).value; });
+
+  status.style.color = 'var(--text-mute)';
+  status.textContent = 'Salvando...';
+  try{
+    const { error } = await db.from('pecas_coleira').upsert({ nome, dados }, { onConflict: 'nome' });
+    if(error) throw error;
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${nome}" salva.`;
+    buscarPecas($('buscaPeca').value);
+  }catch(e){
+    console.error(e);
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Erro ao salvar. Veja o console (F12) para detalhes.';
+  }
+}
+
+async function buscarPecas(termo){
+  const lista = $('listaPecas');
+  if(!db){ lista.innerHTML = ''; return; }
+  try{
+    let query = db.from('pecas_coleira').select('nome,dados,updated_at').order('updated_at', {ascending:false}).limit(30);
+    if(termo && termo.trim()) query = query.ilike('nome', `%${termo.trim()}%`);
+    const { data, error } = await query;
+    if(error) throw error;
+    if(!data || !data.length){
+      lista.innerHTML = `<div class="hint" style="margin-top:0;">${termo ? 'Nenhuma peça encontrada com esse nome.' : 'Nenhuma peça salva ainda.'}</div>`;
+      return;
+    }
+    lista.innerHTML = data.map(row => `
+      <div class="peca-item" data-nome="${row.nome.replace(/"/g,'&quot;')}"
+        style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px;cursor:pointer;background:var(--graphite-2);">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;">${row.nome}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-mute);">carregar &rarr;</span>
+      </div>`).join('');
+    lista.querySelectorAll('.peca-item').forEach(el=>{
+      el.addEventListener('click', ()=>carregarPecaPorNome(el.dataset.nome));
+    });
+  }catch(e){
+    console.error(e);
+    lista.innerHTML = `<div class="hint" style="margin-top:0;color:var(--danger);">Erro ao buscar peças.</div>`;
+  }
+}
+
+async function carregarPecaPorNome(nome){
+  if(!db) return;
+  try{
+    const { data, error } = await db.from('pecas_coleira').select('nome,dados').eq('nome', nome).single();
+    if(error) throw error;
+    $('nomePeca').value = data.nome;
+    Object.entries(data.dados).forEach(([id,val])=>{ if($(id)) $(id).value = val; });
+    calcular();
+    fill('rPotenciaFinal', (parseFloat($('tensao').value)**2)/parseFloat($('rReal').value), 1);
+    const status = $('statusSalvarPeca');
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${data.nome}" carregada.`;
+  }catch(e){
+    console.error(e);
+  }
+}
+
+$('btnSalvarPeca').addEventListener('click', salvarPecaAtual);
+$('buscaPeca').addEventListener('input', ()=>buscarPecas($('buscaPeca').value));
+
+['comp','larg','watts','tensao','wcm','grau','fio','r1select'].forEach(id=>{
+  $(id).addEventListener('input', calcular);
+  $(id).addEventListener('change', calcular);
+});
+
+$('rReal').addEventListener('input', ()=>{
+  const tensao = parseFloat($('tensao').value);
+  const rReal = parseFloat($('rReal').value);
+  fill('rPotenciaFinal', (tensao*tensao)/rReal, 1);
+});
+
+$('btnAddFio').addEventListener('click', async ()=>{
+  const ohm = parseFloat($('novoOhm').value);
+  const msg = $('addFioMsg');
+  if(!ohm || ohm<=0){
+    msg.style.color = 'var(--danger)';
+    msg.textContent = 'Informe a resistência do fio em Ω/m para cadastrar.';
+    return;
+  }
+  const wire = {
+    nome: $('novoNome').value.trim(),
+    ohm,
+    a200: parseFloat($('novoA200').value)||0,
+    a400: parseFloat($('novoA400').value)||0,
+    a600: parseFloat($('novoA600').value)||0,
+    a800: parseFloat($('novoA800').value)||0,
+    a1000: parseFloat($('novoA1000').value)||0,
+    peso: parseFloat($('novoPeso').value)||0,
+  };
+  await saveCustomWireToDb(wire);
+  await loadCustomWires();
+  populateFioSelect();
+  $('fio').value = String(ohm);
+  renderTabelaCustom();
+  calcular();
+
+  ['novoOhm','novoNome','novoA200','novoA400','novoA600','novoA800','novoA1000','novoPeso'].forEach(id=>$(id).value='');
+  msg.style.color = 'var(--ok)';
+  msg.textContent = `Fio de ${ohm} Ω/m cadastrado e selecionado.`;
+});
+
+init();
+buscarPecas('');
+</script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Corte de Chapa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --graphite:#1b1c1e;
+    --graphite-2:#242628;
+    --panel:#2c2e31;
+    --line:#3a3d41;
+    --ember:#ff5a2d;
+    --ember-dim:#7a3620;
+    --coil:#ffb347;
+    --ok:#5ec98f;
+    --warn:#e8b93f;
+    --danger:#ff5a5a;
+    --text:#eceae6;
+    --text-dim:#9a9da2;
+    --text-mute:#8b8e92;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #2a2723 0%, transparent 45%),
+      var(--graphite);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 80px;}
+
+  nav.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  nav.tabs a{
+    font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:8px;text-decoration:none;color:var(--text-mute);
+    border:1px solid var(--line);background:var(--graphite-2);
+  }
+  nav.tabs a.active{color:var(--graphite);background:var(--coil);border-color:var(--coil);}
+
+  header.hero{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px;margin-bottom:30px;flex-wrap:wrap;gap:14px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ember);margin:0 0 8px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:clamp(26px,3.6vw,40px);
+    margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  h1 span{color:var(--coil);}
+  .sub{color:var(--text-mute);font-size:14px;max-width:560px;line-height:1.5;margin-top:10px;}
+
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:22px;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 24px;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 16px;
+    display:flex;align-items:center;gap:10px;color:var(--text);
+  }
+  .card h2 .num{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ember);
+    border:1px solid var(--ember-dim);background:rgba(255,90,45,.08);
+    padding:2px 7px;border-radius:5px;
+  }
+
+  label{display:block;font-size:12px;color:var(--text-mute);margin-bottom:5px;margin-top:14px;}
+  label:first-of-type{margin-top:0;}
+  input[type=number], input[type=text], select{
+    width:100%;background:var(--graphite-2);border:1px solid var(--line);color:var(--text);
+    font-family:'JetBrains Mono',monospace;font-size:15px;padding:9px 10px;border-radius:8px;
+    outline:none;transition:border-color .15s;
+  }
+  input:focus, select:focus{border-color:var(--ember);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .hint{font-size:11px;color:var(--text-mute);margin-top:4px;}
+
+  .results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:6px;}
+  @media(max-width:640px){.results{grid-template-columns:1fr;}}
+  .stat{
+    background:var(--graphite-2);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;
+  }
+  .stat .k{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.05em;}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;margin-top:4px;color:var(--coil);}
+  .stat .u{font-size:11px;color:var(--text-mute);margin-left:3px;}
+
+  .divider{height:1px;background:var(--line);margin:26px 0;}
+
+  .field-group{display:none;}
+  .field-group.active{display:block;}
+
+  footer{margin-top:36px;color:var(--text-mute);font-size:11px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="index.html">&larr; Início</a>
+    <a href="calculadora-fio-resistivo.html">Coleira de Mica</a>
+    <a href="calculadora-tubular.html">Resistência Tubular</a>
+    <a href="calculadora-corte-chapa.html" class="active">Corte de Chapa</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Sistema de Produção · Corte de Chapa</p>
+      <h1>Calculadora de <span>Corte de Chapa</span></h1>
+      <p class="sub">Calcula as medidas de corte de mica e cerâmica (isolar, enrolar, caixa, tampa e canaleta) a partir do tipo de peça e das medidas informadas.</p>
+    </div>
+  </header>
+
+  <!-- PEÇA: nome / salvar / buscar -->
+  <div class="card" style="margin-bottom:22px;">
+    <h2><span class="num">•</span> Peça</h2>
+    <div class="row2">
+      <div>
+        <label for="nomePeca">Nome da peça</label>
+        <input type="text" id="nomePeca" placeholder="ex: coleira 100x100 com aba">
+      </div>
+      <div>
+        <label for="buscaPeca">Buscar peça salva</label>
+        <input type="text" id="buscaPeca" placeholder="digite para filtrar...">
+      </div>
+    </div>
+    <div id="listaPecas" style="margin-top:10px;"></div>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap;">
+      <button id="btnSalvarPeca" style="background:var(--ember);color:#1b1c1e;border:none;border-radius:8px;padding:11px 18px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">Salvar peça</button>
+      <span id="statusSalvarPeca" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-mute);"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL -->
+    <div class="card">
+      <h2><span class="num">01</span> Tipo de peça</h2>
+      <label for="tipo">Selecione o tipo de corte</label>
+      <select id="tipo">
+        <option value="coleira_mica_com_aba">Coleira de mica com aba</option>
+        <option value="coleira_mica_sem_aba">Coleira de mica sem aba</option>
+        <option value="placa_mica">Placa de mica</option>
+        <option value="bainha">Resistência bainha</option>
+        <option value="placa_ceramica_L_sem_aba">Placa cerâmica em L sem aba</option>
+        <option value="placa_ceramica_L_com_aba">Placa cerâmica em L com aba</option>
+        <option value="placa_ceramica">Placa cerâmica</option>
+        <option value="coleira_ceramica_com_abas">Coleira cerâmica com abas</option>
+        <option value="coleira_ceramica_sem_abas">Coleira cerâmica sem abas</option>
+      </select>
+
+      <div class="divider"></div>
+
+      <h2 style="margin-bottom:14px;"><span class="num">02</span> Medidas</h2>
+
+      <!-- GRUPO A: coleira de mica (com/sem aba) -->
+      <div class="field-group" data-group="A">
+        <label for="diamA">Diâmetro (mm)</label>
+        <input type="number" id="diamA" value="100" step="0.1">
+        <div class="row2">
+          <div>
+            <label for="largA">Largura da peça (mm)</label>
+            <input type="number" id="largA" value="100" step="0.1">
+          </div>
+          <div>
+            <label for="aberturaA">Abertura (mm)</label>
+            <input type="number" id="aberturaA" value="10" step="0.1">
+          </div>
+        </div>
+        <p class="hint">A abertura varia de peça para peça — informe o valor dessa peça específica.</p>
+      </div>
+
+      <!-- GRUPO B: comprimento x largura direto (placa de mica, bainha, placa cerâmica reta) -->
+      <div class="field-group" data-group="B">
+        <div class="row2">
+          <div>
+            <label for="compB">Comprimento da peça (mm)</label>
+            <input type="number" id="compB" value="200" step="0.1">
+          </div>
+          <div>
+            <label for="largB">Largura da peça (mm)</label>
+            <input type="number" id="largB" value="100" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <!-- GRUPO D: placa cerâmica em L (comp maior + comp menor + largura) -->
+      <div class="field-group" data-group="D">
+        <div class="row2">
+          <div>
+            <label for="compMaiorD">Comprimento do L maior (mm)</label>
+            <input type="number" id="compMaiorD" value="400" step="0.1">
+          </div>
+          <div>
+            <label for="compMenorD">Comprimento do L menor (mm)</label>
+            <input type="number" id="compMenorD" value="300" step="0.1">
+          </div>
+        </div>
+        <label for="largD">Largura da peça (mm)</label>
+        <input type="number" id="largD" value="100" step="0.1">
+      </div>
+
+      <!-- GRUPO F: coleira cerâmica (diâmetro interno + abertura) -->
+      <div class="field-group" data-group="F">
+        <label for="diamF">Diâmetro interno (mm)</label>
+        <input type="number" id="diamF" value="100" step="0.1">
+        <label for="aberturaF">Abertura (mm)</label>
+        <input type="number" id="aberturaF" value="10" step="0.1">
+        <p class="hint">O diâmetro externo é calculado automaticamente (+20mm, espessura de 10mm).</p>
+      </div>
+
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="card">
+      <h2><span class="num">03</span> Medidas de corte</h2>
+      <div id="results" class="results"></div>
+      <p class="hint" id="obsExtra"></p>
+    </div>
+
+  </div>
+
+  <footer>Cálculos de corte de chapa · uso interno de produção</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- Conexão com banco de dados (Supabase) — configurado em config.js ----
+const db = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL && SUPABASE_URL !== 'COLOQUE_AQUI')
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+if(!db) console.warn('Supabase não configurado ainda — edite config.js com sua URL e chave.');
+
+// ==================================================
+// Configuração de cada tipo: grupo de campos usado + função de cálculo
+// ==================================================
+function calcColeiraMicaComAba(diam, larguraPeca, abertura){
+  const compMI = diam*3.14 - abertura;
+  const largMI = larguraPeca - 2;
+  const compC = compMI + 60;
+  const largC = larguraPeca + 20;
+  const compT = compMI + 30;
+  const largT = larguraPeca - 2;
+  return [
+    {label:'Mica de isolar (MI)', comp:compMI, larg:largMI},
+    {label:'Mica de enrolar (ME)', comp:compMI, larg:larguraPeca - 10},
+    {label:'Caixa (C)', comp:compC, larg:largC},
+    {label:'Tampa (T)', comp:compT, larg:largT},
+  ];
+}
+
+function calcColeiraMicaSemAba(diam, larguraPeca, abertura){
+  const compMI = diam*3.14 - abertura;
+  const largMI = larguraPeca - 2;
+  const compC = compMI + 20;
+  const largC = larguraPeca + 20;
+  const compT = compMI + 6;
+  const largT = larguraPeca - 2;
+  return [
+    {label:'Mica de isolar (MI)', comp:compMI, larg:largMI},
+    {label:'Mica de enrolar (ME)', comp:compMI, larg:larguraPeca - 10},
+    {label:'Caixa (C)', comp:compC, larg:largC},
+    {label:'Tampa (T)', comp:compT, larg:largT},
+  ];
+}
+
+function calcPlacaMica(comp, larg){
+  return [
+    {label:'Mica de isolar (MI)', comp:comp-2, larg:larg-10},
+    {label:'Mica de enrolar (ME)', comp:comp-2, larg:larg-2},
+    {label:'Caixa (C)', comp:comp+20, larg:larg+20},
+    {label:'Tampa (T)', comp:comp-2, larg:larg-2},
+  ];
+}
+
+function calcBainha(comp, larg){
+  return [
+    {label:'Mica de isolar (MI)', comp:comp, larg:larg-2},
+    {label:'Mica de enrolar (ME)', comp:comp, larg:larg-6},
+    {label:'Caixa (C)', comp:comp, larg:larg*2 + 8},
+  ];
+}
+
+function calcPlacaCeramicaL(compMaior, compMenor, larg, comAba){
+  const compTotal = compMaior + compMenor;
+  const compC = comAba ? compTotal + 60 : compTotal + 34;
+  const compT = comAba ? compTotal + 100 : compTotal + 36;
+  return [
+    {label:'Caixa (C)', comp:compC, larg:larg+34},
+    {label:'Tampa (T)', comp:compT, larg:larg+16},
+    {label:'Canaleta', comp:compTotal-15, larg:null},
+  ];
+}
+
+function calcPlacaCeramica(comp, larg){
+  return [
+    {label:'Caixa (C)', comp:comp+34, larg:larg+34},
+    {label:'Tampa (T)', comp:comp+16, larg:larg+16},
+    {label:'Canaleta', comp:comp-15, larg:null},
+  ];
+}
+
+function calcColeiraCeramica(diamInterno, abertura, comAbas){
+  const diamExterno = diamInterno + 20;
+  const add = comAbas ? 144 : 84;
+  const compCaixa = diamExterno*3.14 + add - abertura;
+  const compCanaleta = diamInterno*3.14 + 15;
+  return [
+    {label:'Caixa', comp:compCaixa, larg:diamExterno},
+    {label:'Canaleta', comp:compCanaleta, larg:null},
+  ];
+}
+
+const TIPOS = {
+  coleira_mica_com_aba: {
+    grupo:'A',
+    calcular: () => calcColeiraMicaComAba(num('diamA'), num('largA'), num('aberturaA')),
+    obs: ''
+  },
+  coleira_mica_sem_aba: {
+    grupo:'A',
+    calcular: () => calcColeiraMicaSemAba(num('diamA'), num('largA'), num('aberturaA')),
+    obs: ''
+  },
+  placa_mica: {
+    grupo:'B',
+    calcular: () => calcPlacaMica(num('compB'), num('largB')),
+    obs: ''
+  },
+  bainha: {
+    grupo:'B',
+    calcular: () => calcBainha(num('compB'), num('largB')),
+    obs: 'Resistência bainha não tem tampa.'
+  },
+  placa_ceramica_L_sem_aba: {
+    grupo:'D',
+    calcular: () => calcPlacaCeramicaL(num('compMaiorD'), num('compMenorD'), num('largD'), false),
+    obs: ''
+  },
+  placa_ceramica_L_com_aba: {
+    grupo:'D',
+    calcular: () => calcPlacaCeramicaL(num('compMaiorD'), num('compMenorD'), num('largD'), true),
+    obs: ''
+  },
+  placa_ceramica: {
+    grupo:'B',
+    calcular: () => calcPlacaCeramica(num('compB'), num('largB')),
+    obs: ''
+  },
+  coleira_ceramica_com_abas: {
+    grupo:'F',
+    calcular: () => calcColeiraCeramica(num('diamF'), num('aberturaF'), true),
+    obs: 'A canaleta usa sempre o diâmetro interno. Só tem caixa e canaleta.'
+  },
+  coleira_ceramica_sem_abas: {
+    grupo:'F',
+    calcular: () => calcColeiraCeramica(num('diamF'), num('aberturaF'), false),
+    obs: 'A canaleta usa sempre o diâmetro interno. Só tem caixa e canaleta.'
+  },
+};
+
+function num(id){ return parseFloat($(id).value) || 0; }
+function fmt(n){ return n.toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:2}); }
+
+function mostrarGrupo(grupo){
+  document.querySelectorAll('.field-group').forEach(el=>{
+    el.classList.toggle('active', el.dataset.group === grupo);
+  });
+}
+
+function calcular(){
+  const tipoSel = $('tipo').value;
+  const cfg = TIPOS[tipoSel];
+  if(!cfg) return;
+  mostrarGrupo(cfg.grupo);
+
+  const pecas = cfg.calcular();
+  const box = $('results');
+  box.innerHTML = pecas.map(p => `
+    <div class="stat">
+      <div class="k">${p.label}</div>
+      <div class="v">${fmt(p.comp)}<span class="u">mm</span>${p.larg!=null ? ` &times; ${fmt(p.larg)}<span class="u">mm</span>` : ''}</div>
+    </div>`).join('');
+
+  $('obsExtra').textContent = cfg.obs || '';
+}
+
+$('tipo').addEventListener('change', calcular);
+['diamA','largA','aberturaA','compB','largB','compMaiorD','compMenorD','largD','diamF','aberturaF']
+  .forEach(id => $(id).addEventListener('input', calcular));
+
+calcular();
+
+// ==================================================
+// PEÇA: salvar / buscar / carregar (tabela: pecas_corte_chapa)
+// ==================================================
+const CAMPOS_PECA_CORTE = ['tipo','diamA','largA','aberturaA','compB','largB',
+  'compMaiorD','compMenorD','largD','diamF','aberturaF'];
+
+async function salvarPecaAtual(){
+  const nome = $('nomePeca').value.trim();
+  const status = $('statusSalvarPeca');
+  if(!nome){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Digite um nome para a peça antes de salvar.';
+    return;
+  }
+  if(!db){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Banco de dados não configurado ainda (veja config.js).';
+    return;
+  }
+  const dados = {};
+  CAMPOS_PECA_CORTE.forEach(id => { if($(id)) dados[id] = $(id).value; });
+
+  status.style.color = 'var(--text-mute)';
+  status.textContent = 'Salvando...';
+  try{
+    const { error } = await db.from('pecas_corte_chapa').upsert({ nome, dados }, { onConflict: 'nome' });
+    if(error) throw error;
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${nome}" salva.`;
+    buscarPecas($('buscaPeca').value);
+  }catch(e){
+    console.error(e);
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Erro ao salvar. Veja o console (F12) para detalhes.';
+  }
+}
+
+async function buscarPecas(termo){
+  const lista = $('listaPecas');
+  if(!db){ lista.innerHTML = ''; return; }
+  try{
+    let query = db.from('pecas_corte_chapa').select('nome,dados,updated_at').order('updated_at', {ascending:false}).limit(30);
+    if(termo && termo.trim()) query = query.ilike('nome', `%${termo.trim()}%`);
+    const { data, error } = await query;
+    if(error) throw error;
+    if(!data || !data.length){
+      lista.innerHTML = `<div class="hint" style="margin-top:0;">${termo ? 'Nenhuma peça encontrada com esse nome.' : 'Nenhuma peça salva ainda.'}</div>`;
+      return;
+    }
+    lista.innerHTML = data.map(row => `
+      <div class="peca-item" data-nome="${row.nome.replace(/"/g,'&quot;')}"
+        style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px;cursor:pointer;background:var(--graphite-2);">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;">${row.nome}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-mute);">carregar &rarr;</span>
+      </div>`).join('');
+    lista.querySelectorAll('.peca-item').forEach(el=>{
+      el.addEventListener('click', ()=>carregarPecaPorNome(el.dataset.nome));
+    });
+  }catch(e){
+    console.error(e);
+    lista.innerHTML = `<div class="hint" style="margin-top:0;color:var(--danger);">Erro ao buscar peças.</div>`;
+  }
+}
+
+async function carregarPecaPorNome(nome){
+  if(!db) return;
+  try{
+    const { data, error } = await db.from('pecas_corte_chapa').select('nome,dados').eq('nome', nome).single();
+    if(error) throw error;
+    $('nomePeca').value = data.nome;
+    Object.entries(data.dados).forEach(([id,val])=>{ if($(id)) $(id).value = val; });
+    calcular();
+    const status = $('statusSalvarPeca');
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${data.nome}" carregada.`;
+  }catch(e){
+    console.error(e);
+  }
+}
+
+$('btnSalvarPeca').addEventListener('click', salvarPecaAtual);
+$('buscaPeca').addEventListener('input', ()=>buscarPecas($('buscaPeca').value));
+buscarPecas('');
+</script>
+</body>
+</html>

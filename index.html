@@ -1,91 +1,139 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Controle de Produção</title>
-  <link rel="stylesheet" href="style.css"/>
-  <link rel="manifest" href="manifest.json"/>
-  <link rel="icon" href="logo.png"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Cálculo de Resistências</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --graphite:#1b1c1e;
+    --graphite-2:#242628;
+    --panel:#2c2e31;
+    --line:#3a3d41;
+    --ember:#ff5a2d;
+    --ember-dim:#7a3620;
+    --coil:#ffb347;
+    --ok:#5ec98f;
+    --warn:#e8b93f;
+    --danger:#ff5a5a;
+    --text:#eceae6;
+    --text-dim:#9a9da2;
+    --text-mute:#8b8e92;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #2a2723 0%, transparent 45%),
+      var(--graphite);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:36px 20px 80px;width:100%;}
+
+  header.hero{
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    padding-bottom:28px;margin-bottom:40px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ember);margin:0 0 10px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:clamp(28px,4vw,44px);
+    margin:0 0 14px;line-height:1.05;letter-spacing:-.01em;
+  }
+  h1 span{color:var(--coil);}
+  .sub{color:var(--text-mute);font-size:14px;max-width:560px;margin:0 auto;line-height:1.6;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:32px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    text-decoration:none;
+    color:var(--text);
+    transition:border-color .15s ease, transform .15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .card:hover{border-color:var(--coil); transform:translateY(-3px);}
+  .card .num{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-mute);
+    letter-spacing:.1em;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin:0;
+  }
+  .card p{color:var(--text-mute);font-size:13.5px;line-height:1.6;margin:0;flex:1;}
+  .card .go{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;
+    color:var(--graphite);background:var(--coil);
+    padding:11px 16px;border-radius:8px;text-align:center;
+  }
+  .card.tubular .go{background:var(--ember);color:#1b1c1e;}
+  .card.corte .go{background:var(--ok);color:#1b1c1e;}
+  .card::before{
+    content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;
+    border-radius:50%;background:radial-gradient(circle, var(--coil) 0%, transparent 70%);
+    opacity:.08;
+  }
+  .card.tubular::before{background:radial-gradient(circle, var(--ember) 0%, transparent 70%);}
+  .card.corte::before{background:radial-gradient(circle, var(--ok) 0%, transparent 70%);}
+
+  footer{margin-top:40px;color:var(--text-mute);font-size:11px;text-align:center;}
+</style>
 </head>
 <body>
-  <header class="header">
-    <img src="logo.png" alt="Logo" class="logo"/>
-    <h1>Controle de Produção</h1>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Sistema de Produção · Resistências</p>
+    <h1>Central de <span>Cálculo</span></h1>
+    <p class="sub">Escolha abaixo qual calculadora deseja usar. Os dois sistemas seguem a mesma lógica das planilhas originais, organizados e prontos para uso em produção.</p>
   </header>
 
-  <main>
-    <div class="top-controls">
-      <input type="search" id="searchInput" placeholder="🔍 Buscar por número do pedido"/>
-      <button id="newOrderBtn" class="btn btn-new">+ Novo Pedido</button>
-    </div>
+  <div class="grid">
 
-    <section id="summary" class="summary">
-      <!-- cards de resumo serão gerados aqui -->
-    </section>
+    <a href="calculadora-fio-resistivo.html" class="card coleira">
+      <span class="num">01</span>
+      <h2>Coleira de Mica</h2>
+      <p>Dimensiona a resistência (fio ou fita) ideal para a potência, tensão e área de cada coleira térmica.</p>
+      <span class="go">Calcular Coleira &rarr;</span>
+    </a>
 
-    <section class="filters">
-      <div class="status-filters">
-        <button data-status="all" class="filter-btn active">Todos</button>
-        <button data-status="em_producao" class="filter-btn">Em Produção</button>
-        <button data-status="vence_hoje" class="filter-btn">Vence Hoje</button>
-        <button data-status="atrasados" class="filter-btn">Atrasados</button>
-        <button data-status="finalizados" class="filter-btn">Finalizados</button>
-      </div>
-      <select id="sectorFilter">
-        <option value="all">Todos os setores</option>
-      </select>
-      <button id="showTotalsBySector" class="btn btn-secondary">📊 Mostrar Totais por Setor</button>
-    </section>
+    <a href="calculadora-tubular.html" class="card tubular">
+      <span class="num">02</span>
+      <h2>Resistência Tubular</h2>
+      <p>Calcula as especificações da resistência tubular a partir dos parâmetros de produção e temperatura.</p>
+      <span class="go">Calcular Tubular &rarr;</span>
+    </a>
 
-    <section id="totalsBySector" class="totals-sector"></section>
+    <a href="calculadora-corte-chapa.html" class="card corte">
+      <span class="num">03</span>
+      <h2>Corte de Chapa</h2>
+      <p>Calcula as medidas de corte de mica e cerâmica (isolar, enrolar, caixa, tampa e canaleta) para cada tipo de peça.</p>
+      <span class="go">Calcular Corte &rarr;</span>
+    </a>
 
-    <section id="ordersList" class="orders-list"></section>
-  </main>
-
-  <!-- Modal de cadastro/edição -->
-  <div id="orderModal" class="modal">
-    <div class="modal-content">
-      <span class="close-btn">&times;</span>
-      <h2 id="modalTitle">Cadastrar Novo Pedido</h2>
-      <form id="orderForm">
-<div id="errorMsg" style="color: #e53935; margin-bottom: .5rem;"></div>
-        <label>Número do Pedido *</label>
-        <input type="text" id="orderNumber" required/>
-
-        <label>Empresa *</label>
-        <input type="text" id="company" required/>
-
-        <label>Setor *</label>
-        <select id="sector" required></select>
-
-        <label>Quantidade de Peças *</label>
-        <input type="number" id="quantity" min="1" value="1" required/>
-
-        <label>Descrição *</label>
-        <textarea id="description" rows="3" required></textarea>
-
-        <label>Observação</label>
-        <textarea id="notes" rows="2"></textarea>
-
-        <label>Data de Entrada *</label>
-        <input type="date" id="entryDate" required/>
-
-        <label>Data de Saída *</label>
-        <input type="date" id="exitDate" required/>
-
-        <label>Anexo da Peça (foto)</label>
-        <input type="file" id="photo" accept="image/png,image/jpeg"/>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-cancel">Cancelar</button>
-          <button type="submit" class="btn btn-save">Salvar Pedido</button>
-        </div>
-      </form>
-    </div>
   </div>
 
-  <script type="module" src="firebase.js"></script>
-  <script type="module" src="app.js"></script>
+  <footer>Sistema interno de cálculo de resistências</footer>
+</div>
 </body>
 </html>

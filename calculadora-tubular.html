@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Resistência Tubular</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --graphite:#1b1c1e;
+    --graphite-2:#242628;
+    --panel:#2c2e31;
+    --line:#3a3d41;
+    --ember:#ff5a2d;
+    --ember-dim:#7a3620;
+    --coil:#ffb347;
+    --ok:#5ec98f;
+    --warn:#e8b93f;
+    --danger:#ff5a5a;
+    --text:#eceae6;
+    --text-dim:#9a9da2;
+    --text-mute:#8b8e92;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #2a2723 0%, transparent 45%),
+      var(--graphite);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 80px;}
+
+  nav.tabs{display:flex;gap:8px;margin-bottom:22px;}
+  nav.tabs a{
+    font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:8px;text-decoration:none;color:var(--text-mute);
+    border:1px solid var(--line);background:var(--graphite-2);
+  }
+  nav.tabs a.active{color:var(--graphite);background:var(--coil);border-color:var(--coil);}
+
+  header.hero{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px;margin-bottom:30px;flex-wrap:wrap;gap:14px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ember);margin:0 0 8px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:clamp(26px,3.6vw,40px);
+    margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  h1 span{color:var(--coil);}
+  .sub{color:var(--text-mute);font-size:14px;max-width:520px;line-height:1.5;margin-top:10px;}
+
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:22px;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 24px;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 16px;
+    display:flex;align-items:center;gap:10px;color:var(--text);
+  }
+  .card h2 .num{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ember);
+    border:1px solid var(--ember-dim);background:rgba(255,90,45,.08);
+    padding:2px 7px;border-radius:5px;
+  }
+
+  label{display:block;font-size:12px;color:var(--text-mute);margin-bottom:5px;margin-top:14px;}
+  label:first-of-type{margin-top:0;}
+  input[type=number], select{
+    width:100%;background:var(--graphite-2);border:1px solid var(--line);color:var(--text);
+    font-family:'JetBrains Mono',monospace;font-size:15px;padding:9px 10px;border-radius:8px;
+    outline:none;transition:border-color .15s;
+  }
+  input[type=number]:focus, select:focus{border-color:var(--ember);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .hint{font-size:11px;color:var(--text-mute);margin-top:4px;}
+
+  .status-banner{
+    margin-top:20px;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600;
+    font-family:'Space Grotesk',sans-serif;display:flex;align-items:center;gap:9px;
+  }
+  .status-ok{background:rgba(94,201,143,.1);border:1px solid rgba(94,201,143,.35);color:var(--ok);}
+  .status-warn{background:rgba(232,185,63,.1);border:1px solid rgba(232,185,63,.35);color:var(--warn);}
+  .status-danger{background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.35);color:var(--danger);}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;}
+
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+  @media(max-width:640px){.results{grid-template-columns:repeat(2,1fr);}}
+  .stat{
+    background:var(--graphite-2);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;
+  }
+  .stat .k{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.05em;}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;margin-top:4px;color:var(--coil);}
+  .stat .u{font-size:11px;color:var(--text-mute);margin-left:3px;}
+
+  table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  th,td{padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  th{color:var(--text-mute);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;}
+  tr.match td{background:rgba(255,90,45,.12);color:var(--coil);font-weight:600;}
+  tr.selected td{background:rgba(94,201,143,.12);color:var(--ok);font-weight:600;}
+  .tablewrap{overflow-x:auto;}
+
+  .divider{height:1px;background:var(--line);margin:26px 0;}
+
+  footer{margin-top:36px;color:var(--text-mute);font-size:11px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="index.html">&larr; Início</a>
+    <a href="calculadora-fio-resistivo.html">Coleira de Mica</a>
+    <a href="calculadora-tubular.html" class="active">Resistência Tubular</a>
+    <a href="calculadora-corte-chapa.html">Corte de Chapa</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Sistema de Produção · Resistências Tubulares</p>
+      <h1>Calculadora de <span>Resistência Tubular</span></h1>
+      <p class="sub">A partir da forma do tubo (pernas, curvas em U, raio de dobra), calcula o comprimento reto de corte antes da dobra, o pino, a mola e a resistência ôhmica — já compensando a queda na prensagem e o crescimento do tubo na dobra.</p>
+    </div>
+  </header>
+
+  <!-- PEÇA: nome / salvar / buscar -->
+  <div class="card" style="margin-bottom:22px;">
+    <h2><span class="num">•</span> Peça</h2>
+    <div class="row2">
+      <div>
+        <label for="nomePeca">Nome da peça</label>
+        <input type="text" id="nomePeca" placeholder="ex: resistência forno Y 650W">
+      </div>
+      <div>
+        <label for="buscaPeca">Buscar peça salva</label>
+        <input type="text" id="buscaPeca" placeholder="digite para filtrar...">
+      </div>
+    </div>
+    <div id="listaPecas" style="margin-top:10px;"></div>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap;">
+      <button id="btnSalvarPeca" style="background:var(--ember);color:#1b1c1e;border:none;border-radius:8px;padding:11px 18px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">Salvar peça</button>
+      <span id="statusSalvarPeca" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-mute);"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL: GEOMETRIA -->
+    <div class="card">
+      <h2><span class="num">01</span> Geometria da peça</h2>
+
+      <div class="row2">
+        <div>
+          <label for="comprimento">Comprimento (mm)</label>
+          <input type="number" id="comprimento" value="1800" step="0.1">
+        </div>
+        <div>
+          <label for="raio">Raio da curva (mm)</label>
+          <input type="number" id="raio" value="40" step="0.1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="tuboD">Diâmetro do tubo (mm)</label>
+          <input type="number" id="tuboD" value="8" step="0.1">
+        </div>
+        <div>
+          <label for="adicional">Adicional / pontas (mm)</label>
+          <input type="number" id="adicional" value="1800" step="1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="perna">Pernas (nº de trechos retos)</label>
+          <input type="number" id="perna" value="0" step="1">
+        </div>
+        <div>
+          <label for="uCurvas">Curvas em U (nº de dobras)</label>
+          <input type="number" id="uCurvas" value="0" step="1">
+        </div>
+      </div>
+
+      <div class="hint">"Comprimento" é a medida total do desenho (envelope) da peça em W/U; "Pernas" e "Curvas em U" dizem quantos trechos retos e quantas dobras de 180° ela tem.</div>
+
+      <div class="divider"></div>
+
+      <label for="areaFria">Área fria em cada ponta (mm)</label>
+      <input type="number" id="areaFria" value="0" step="1">
+      <div class="hint">Trecho sem fio resistivo (sem aquecimento) em cada extremidade do tubo.</div>
+    </div>
+
+    <!-- RESULTS: CORTE E PINO -->
+    <div class="card">
+      <h2><span class="num">02</span> Corte do tubo e pino</h2>
+
+      <div class="results">
+        <div class="stat"><div class="k">Tubo total (antes do corte)</div><div class="v" id="rTuboTotal">–</div><span class="u">mm</span></div>
+        <div class="stat"><div class="k">Crescimento na dobra</div><div class="v" id="rCrescimento">–</div><span class="u">mm</span></div>
+        <div class="stat" style="border-color:var(--ember)"><div class="k">Corte do tubo (reto)</div><div class="v" id="rCorte" style="color:var(--ember)">–</div><span class="u">mm</span></div>
+        <div class="stat"><div class="k">Pino</div><div class="v" id="rPino">–</div><span class="u">mm</span></div>
+        <div class="stat"><div class="k">Comprimento da mola</div><div class="v" id="rAquecido">–</div><span class="u">mm</span></div>
+        <div class="stat"><div class="k">Amperagem</div><div class="v" id="rAmp">–</div><span class="u">A</span></div>
+      </div>
+
+      <div class="hint">Corte do tubo = comprimento total − crescimento na dobra (o tubo estica ao ser curvado, então corta-se mais curto para compensar). Pino = área fria de um lado (parte de dentro) + 25mm (que fica pra fora).</div>
+
+      <div class="divider"></div>
+
+      <h2 style="margin-bottom:10px"><span class="num">03</span> Potência e resistência</h2>
+
+      <div class="row3">
+        <div>
+          <label for="potencia">Potência (W)</label>
+          <input type="number" id="potencia" value="650" step="1">
+        </div>
+        <div>
+          <label for="tensao">Tensão (V)</label>
+          <input type="number" id="tensao" value="220" step="1">
+        </div>
+        <div>
+          <label for="wcm">W/cm² desejado</label>
+          <input type="number" id="wcm" value="6" step="0.1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="queda">Queda ôhmica na prensagem (%)</label>
+          <input type="number" id="queda" value="0" step="0.1">
+        </div>
+        <div>
+          <label for="crescimentoPct">Crescimento do tubo na dobra (%)</label>
+          <input type="number" id="crescimentoPct" value="0" step="0.1">
+        </div>
+      </div>
+
+      <div class="results" style="margin-top:16px">
+        <div class="stat"><div class="k">Ω final (V²/P)</div><div class="v" id="rOhmFinal">–</div><span class="u">Ω</span></div>
+        <div class="stat"><div class="k">Compensação de queda</div><div class="v" id="rQuedaOhm">–</div><span class="u">Ω</span></div>
+        <div class="stat" style="border-color:var(--coil)"><div class="k">Ω a enrolar (ajustado)</div><div class="v" id="rOhmAjustado">–</div><span class="u">Ω</span></div>
+      </div>
+
+      <div id="statusBanner" class="status-banner status-ok"><span class="dot"></span><span id="statusText"></span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <h2><span class="num">04</span> Fio e mola — escolha do conjunto</h2>
+    <p class="sub" style="margin-top:0">O fio resistivo é enrolado sobre uma mola/vareta interna que fica dentro do tubo. Cada combinação de fio + espessura de mola dá um comprimento de mola diferente para acomodar a resistência ajustada.</p>
+
+    <div class="row2">
+      <div>
+        <label for="vareta">Diâmetro da vareta / mandril (mm)</label>
+        <input type="number" id="vareta" value="3" step="0.1">
+      </div>
+      <div>
+        <label for="grauMola">Grau de referência p/ amperagem (°)</label>
+        <select id="grauMola">
+          <option value="200">200°</option>
+          <option value="400">400°</option>
+          <option value="600">600°</option>
+          <option value="800" selected>800°</option>
+          <option value="1000">1000°</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tablewrap" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Coef. mola</th><th>Fio (Ω/m)</th><th>Circunf. da mola (mm)</th><th>Comprimento da mola</th><th>Amp @ grau</th><th>Situação</th></tr></thead>
+      <tbody id="tabelaMola"></tbody>
+    </table>
+    </div>
+    <div class="hint">A linha em verde é o fio atualmente selecionado abaixo; em laranja, o(s) fio(s) cuja amperagem nominal no grau escolhido cobre a amperagem calculada acima.</div>
+
+    <label for="fioSelecionado" style="margin-top:16px">Fio selecionado (Ω/m)</label>
+    <select id="fioSelecionado"></select>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">05</span> Cadastrar novo fio</h2>
+    <p class="sub" style="margin-top:0">Adicione um fio com resistência ôhmica diferente das opções padrão. Ele passa a aparecer na tabela e no seletor acima, e fica salvo pra próxima vez.</p>
+
+    <div class="row2">
+      <div>
+        <label for="novoOhmT">Resistência do fio (Ω/m)</label>
+        <input type="number" id="novoOhmT" step="0.01" placeholder="ex: 6.8">
+      </div>
+      <div>
+        <label for="novoNomeT">Nome / identificação (opcional)</label>
+        <input type="text" id="novoNomeT" placeholder="ex: bobina lote 452">
+      </div>
+    </div>
+
+    <label for="novoCoefMola" style="margin-top:10px">Coeficiente de mola</label>
+    <input type="number" id="novoCoefMola" step="0.01" placeholder="ex: 0.30">
+    <div class="hint" style="margin-top:4px">É o mesmo tipo de valor da coluna "Coef. mola" da tabela acima — depende da espessura do fio usado para enrolar a mola.</div>
+
+    <div class="row3" style="margin-top:14px">
+      <div><label style="margin:0 0 4px">200°</label><input type="number" id="novoA200T" step="0.01"></div>
+      <div><label style="margin:0 0 4px">400°</label><input type="number" id="novoA400T" step="0.01"></div>
+      <div><label style="margin:0 0 4px">600°</label><input type="number" id="novoA600T" step="0.01"></div>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <div><label style="margin:0 0 4px">800°</label><input type="number" id="novoA800T" step="0.01"></div>
+      <div><label style="margin:0 0 4px">1000°</label><input type="number" id="novoA1000T" step="0.01"></div>
+    </div>
+    <div class="hint" style="margin-top:4px">Amperagem nominal do fio em cada grau de referência (deixe em branco o que não souber).</div>
+
+    <button id="btnAddFioT" style="width:100%;margin-top:14px;background:var(--ember);color:#1b1c1e;border:none;border-radius:8px;padding:11px 14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">+ Cadastrar fio</button>
+    <div class="hint" id="addFioMsgT"></div>
+  </div>
+
+  <footer>Cálculos replicados a partir de "calculo_tubular_completo_com_macro.xlsm" · uso interno de produção</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+// ---- Conexão com banco de dados (Supabase) — configurado em config.js ----
+const db = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL && SUPABASE_URL !== 'COLOQUE_AQUI')
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+if(!db) console.warn('Supabase não configurado ainda — edite config.js com sua URL e chave.');
+
+// ---- Wire/spring table: [coefMola(A), ohmPorMetro(B)] ----
+const molaTable = [
+  [0.72, 2.6], [0.64, 3.5], [0.57, 4.1], [0.51, 5.5], [0.45, 7],
+  [0.40, 8.6], [0.36, 11], [0.32, 14], [0.29, 17.3], [0.25, 22.1],
+  [0.23, 28], [0.20, 34.6], [0.18, 44.2], [0.16, 56], [0.14, 69],
+  [0.13, 88.4], [0.10, 112], [0.10, 138.4], [0.09, 176.6], [0.08, 224],
+];
+
+// ---- Wire temperature/amp table: [ohmPorMetro, amp200, amp400, amp600, amp800, amp1000] ----
+const wireTempTable = [
+  [2.5, 3.1, 4.8, 6.9, 9.1, 11.7],
+  [3.5, 2.55, 4, 5.7, 7.5, 9.65],
+  [4.3, 2.15, 3.4, 4.8, 6.3, 8.2],
+  [5.5, 1.8, 2.85, 4.05, 5.35, 6.9],
+  [7, 1.55, 2.85, 3.45, 4.55, 5.85],
+  [8.6, 1.28, 2, 2.85, 3.75, 4.82],
+  [11, 1.08, 1.7, 2.4, 3.15, 4.1],
+  [14, 0.9, 1.43, 2.02, 2.68, 3.45],
+  [17.3, 0.78, 1.2, 1.73, 2.28, 2.92],
+  [22.1, 0.64, 1, 1.43, 1.88, 2.41],
+  [28, 0.54, 0.85, 1.2, 1.58, 2.05],
+  [34.6, 0.45, 0.71, 1.01, 1.34, 1.73],
+  [44.2, 0.39, 0.6, 0.86, 1.14, 1.46],
+  [56, 0.32, 0.5, 0.71, 0.93, 1.03],
+  [69, 0.27, 0.43, 0.6, 0.79, 1.03],
+  [88.4, 0.23, 0.36, 0.51, 0.67, 0.86],
+  [112, 0.19, 0.3, 0.43, 0.57, 0.73],
+  [138.4, 0.16, 0.25, 0.36, 0.47, 0.6],
+  [176.8, 0.13, 0.21, 0.3, 0.39, 0.51],
+  [224, 0.11, 0.18, 0.25, 0.33, 0.43],
+];
+const grauCols = {200:1, 400:2, 600:3, 800:4, 1000:5};
+
+// ---- Fios personalizados cadastrados pelo usuário: {id, nome, ohm, coefMola, a200, a400, a600, a800, a1000} ----
+let customWiresTubular = [];
+
+async function loadCustomWiresTubular(){
+  if(!db){ customWiresTubular = []; return; }
+  try{
+    const { data, error } = await db.from('tubular_fios_customizados').select('*').order('id');
+    if(error) throw error;
+    customWiresTubular = (data||[]).map(r => ({
+      id:r.id, nome:r.nome, ohm:r.ohm, coefMola:r.coef_mola,
+      a200:r.a200, a400:r.a400, a600:r.a600, a800:r.a800, a1000:r.a1000
+    }));
+  }catch(e){
+    console.error('Falha ao carregar fios cadastrados:', e);
+    customWiresTubular = [];
+  }
+}
+
+async function saveCustomWireTubularToDb(wire){
+  if(!db) return;
+  try{
+    await db.from('tubular_fios_customizados').insert({
+      nome: wire.nome, ohm: wire.ohm, coef_mola: wire.coefMola,
+      a200: wire.a200, a400: wire.a400, a600: wire.a600, a800: wire.a800, a1000: wire.a1000
+    });
+  }catch(e){ console.error('Falha ao salvar fio cadastrado:', e); }
+}
+
+async function deleteCustomWireTubularFromDb(id){
+  if(!db) return;
+  try{ await db.from('tubular_fios_customizados').delete().eq('id', id); }
+  catch(e){ console.error('Falha ao remover fio cadastrado:', e); }
+}
+
+// Tabelas "efetivas" = padrão + cadastrados
+function fullMolaTable(){
+  const custom = customWiresTubular.map(c => [c.coefMola, c.ohm, c.id, c.nome]);
+  return molaTable.map(m => [m[0], m[1], null, null]).concat(custom);
+}
+function fullWireTempTable(){
+  const custom = customWiresTubular.map(c => [c.ohm, c.a200||0, c.a400||0, c.a600||0, c.a800||0, c.a1000||0]);
+  return wireTempTable.concat(custom);
+}
+
+const $ = id => document.getElementById(id);
+function fill(id, v, dec=2){ $(id).textContent = (isFinite(v) ? v.toFixed(dec) : '–'); }
+function ampFor(ohmPorMetro, grau){
+  const row = fullWireTempTable().find(w=>w[0]===ohmPorMetro);
+  return row ? row[grauCols[grau]] : 0;
+}
+
+function populateFioSelect(){
+  const sel = $('fioSelecionado');
+  const prev = sel.value;
+  sel.innerHTML = fullMolaTable().map(m => `<option value="${m[1]}">${m[1]} Ω/m${m[3] ? ' — '+m[3] : (m[2] ? ' (cadastrado)' : '')}</option>`).join('');
+  const opcoes = [...sel.options].map(o=>o.value);
+  sel.value = opcoes.includes(prev) ? prev : "17";
+}
+
+function calcular(){
+  const comprimento = parseFloat($('comprimento').value);
+  const raio = parseFloat($('raio').value);
+  const tuboD = parseFloat($('tuboD').value);
+  const adicional = parseFloat($('adicional').value);
+  const perna = parseFloat($('perna').value);
+  const uCurvas = parseFloat($('uCurvas').value);
+  const areaFria = parseFloat($('areaFria').value);
+
+  const potencia = parseFloat($('potencia').value);
+  const tensao = parseFloat($('tensao').value);
+  const wcmAlvo = parseFloat($('wcm').value);
+  const queda = parseFloat($('queda').value)/100;
+  const crescimentoPct = parseFloat($('crescimentoPct').value)/100;
+
+  const vareta = parseFloat($('vareta').value);
+  const grauMola = parseInt($('grauMola').value);
+  const fioSelecionado = parseFloat($('fioSelecionado').value);
+
+  // ---- Geometria: tubo total, crescimento, corte, pino ----
+  const a = (raio/2) + tuboD;                          // C58
+  const b = comprimento - a;                           // C59
+  const c = (raio + tuboD) * Math.PI / 2;              // C60 — meia-circunferência da curva
+  const tuboTotal = (c*uCurvas) + (b*perna) + adicional; // D61/F19
+
+  const crescimentoMm = tuboTotal * crescimentoPct;     // H14
+  const corteDoTubo = tuboTotal - crescimentoMm;        // produção!B7
+  const pino = areaFria + 25;                           // área fria de um lado (dentro) + 25mm que fica pra fora
+
+  fill('rTuboTotal', tuboTotal, 1);
+  fill('rCrescimento', crescimentoMm, 1);
+  fill('rCorte', corteDoTubo, 1);
+  fill('rPino', pino, 1);
+
+  // ---- Ohms ----
+  const ohmFinal = (tensao*tensao)/potencia;            // B10 = V²/P
+  const quedaOhm = ohmFinal * queda;                    // H10
+  const ohmAjustado = ohmFinal + quedaOhm;              // produção!B5 "ohmos"
+  const amp = potencia/tensao;                          // B19
+
+  fill('rOhmFinal', ohmFinal);
+  fill('rQuedaOhm', quedaOhm);
+  fill('rOhmAjustado', ohmAjustado);
+  fill('rAmp', amp);
+
+  // ---- Área / status ----
+  const comprimentoAquecido = (corteDoTubo - areaFria)/2; // E19
+  fill('rAquecido', comprimentoAquecido, 1);
+  const areaSuperficieCm2 = tuboD*Math.PI*(comprimentoAquecido*2)/100; // B56
+  const wattsMax = areaSuperficieCm2 * wcmAlvo;           // C19
+  const wcmReal = potencia/areaSuperficieCm2;             // B15
+
+  const banner = $('statusBanner'), text = $('statusText');
+  if(potencia > wattsMax){
+    banner.className='status-banner status-danger';
+    text.textContent = `Potência muito forte para a área: pede ${potencia}W, área suporta até ${wattsMax.toFixed(0)}W em ${wcmAlvo} W/cm². Real: ${wcmReal.toFixed(2)} W/cm².`;
+  } else if(potencia > wattsMax*0.9){
+    banner.className='status-banner status-warn';
+    text.textContent = `No limite: ${wcmReal.toFixed(2)} W/cm² (alvo ${wcmAlvo}). Margem pequena.`;
+  } else {
+    banner.className='status-banner status-ok';
+    text.textContent = `Dimensionamento ótimo: ${wcmReal.toFixed(2)} W/cm² dentro do alvo de ${wcmAlvo} W/cm².`;
+  }
+
+  // ---- Tabela mola/fio ----
+  $('tabelaMola').innerHTML = fullMolaTable().map(m=>{
+    const [coef, ohm, customId, nome] = m;
+    const circunf = (coef + vareta) * Math.PI;                       // D_i
+    const comprimentoMola = (ohmAjustado / circunf / ohm) * coef * 1000; // C_i
+    const ampRating = ampFor(ohm, grauMola);
+    const atende = ampRating > 0 && amp <= ampRating;
+    const isSelected = ohm === fioSelecionado;
+    const cls = isSelected ? 'selected' : (atende ? 'match' : '');
+    const tagCustom = customId ? `<span style="color:var(--coil);font-size:10px;"> · ${nome || 'cadastrado'}</span>` : '';
+    const delBtn = customId ? `<button data-id="${customId}" class="btnDelFioT" style="background:none;border:1px solid var(--line);color:var(--danger);border-radius:6px;padding:2px 7px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;margin-left:8px;">remover</button>` : '';
+    return `<tr class="${cls}"><td>${coef}${tagCustom}</td><td>${ohm}</td><td>${circunf.toFixed(2)}</td>` +
+           `<td>${comprimentoMola.toFixed(1)} mm</td><td>${ampRating||'—'} A</td>` +
+           `<td>${atende ? 'atende' : 'trocar o fio'}${delBtn}</td></tr>`;
+  }).join('');
+  $('tabelaMola').querySelectorAll('.btnDelFioT').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.id;
+      customWiresTubular = customWiresTubular.filter(c=>String(c.id)!==id);
+      await deleteCustomWireTubularFromDb(id);
+      populateFioSelect();
+      calcular();
+    });
+  });
+}
+
+const CAMPOS_PECA_TUBULAR = ['comprimento','raio','tuboD','adicional','perna','uCurvas','areaFria',
+ 'potencia','tensao','wcm','queda','crescimentoPct','vareta','grauMola','fioSelecionado'];
+CAMPOS_PECA_TUBULAR.forEach(id=>{
+  $(id).addEventListener('input', calcular);
+  $(id).addEventListener('change', calcular);
+});
+
+$('btnAddFioT').addEventListener('click', async ()=>{
+  const ohm = parseFloat($('novoOhmT').value);
+  const coefMola = parseFloat($('novoCoefMola').value);
+  const msg = $('addFioMsgT');
+  if(!ohm || ohm<=0){
+    msg.style.color = 'var(--danger)';
+    msg.textContent = 'Informe a resistência do fio em Ω/m para cadastrar.';
+    return;
+  }
+  if(!coefMola || coefMola<=0){
+    msg.style.color = 'var(--danger)';
+    msg.textContent = 'Informe o coeficiente de mola para cadastrar.';
+    return;
+  }
+  const wire = {
+    nome: $('novoNomeT').value.trim(),
+    ohm, coefMola,
+    a200: parseFloat($('novoA200T').value)||0,
+    a400: parseFloat($('novoA400T').value)||0,
+    a600: parseFloat($('novoA600T').value)||0,
+    a800: parseFloat($('novoA800T').value)||0,
+    a1000: parseFloat($('novoA1000T').value)||0,
+  };
+  await saveCustomWireTubularToDb(wire);
+  await loadCustomWiresTubular();
+  populateFioSelect();
+  $('fioSelecionado').value = String(ohm);
+  calcular();
+
+  ['novoOhmT','novoNomeT','novoCoefMola','novoA200T','novoA400T','novoA600T','novoA800T','novoA1000T'].forEach(id=>$(id).value='');
+  msg.style.color = 'var(--ok)';
+  msg.textContent = `Fio de ${ohm} Ω/m cadastrado e selecionado.`;
+});
+
+async function initTubular(){
+  await loadCustomWiresTubular();
+  populateFioSelect();
+  calcular();
+}
+initTubular();
+
+// ==================================================
+// PEÇA: salvar / buscar / carregar (tabela: pecas_tubular)
+// ==================================================
+async function salvarPecaAtual(){
+  const nome = $('nomePeca').value.trim();
+  const status = $('statusSalvarPeca');
+  if(!nome){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Digite um nome para a peça antes de salvar.';
+    return;
+  }
+  if(!db){
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Banco de dados não configurado ainda (veja config.js).';
+    return;
+  }
+  const dados = {};
+  CAMPOS_PECA_TUBULAR.forEach(id => { if($(id)) dados[id] = $(id).value; });
+
+  status.style.color = 'var(--text-mute)';
+  status.textContent = 'Salvando...';
+  try{
+    const { error } = await db.from('pecas_tubular').upsert({ nome, dados }, { onConflict: 'nome' });
+    if(error) throw error;
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${nome}" salva.`;
+    buscarPecas($('buscaPeca').value);
+  }catch(e){
+    console.error(e);
+    status.style.color = 'var(--danger)';
+    status.textContent = 'Erro ao salvar. Veja o console (F12) para detalhes.';
+  }
+}
+
+async function buscarPecas(termo){
+  const lista = $('listaPecas');
+  if(!db){ lista.innerHTML = ''; return; }
+  try{
+    let query = db.from('pecas_tubular').select('nome,dados,updated_at').order('updated_at', {ascending:false}).limit(30);
+    if(termo && termo.trim()) query = query.ilike('nome', `%${termo.trim()}%`);
+    const { data, error } = await query;
+    if(error) throw error;
+    if(!data || !data.length){
+      lista.innerHTML = `<div class="hint" style="margin-top:0;">${termo ? 'Nenhuma peça encontrada com esse nome.' : 'Nenhuma peça salva ainda.'}</div>`;
+      return;
+    }
+    lista.innerHTML = data.map(row => `
+      <div class="peca-item" data-nome="${row.nome.replace(/"/g,'&quot;')}"
+        style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px;cursor:pointer;background:var(--graphite-2);">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;">${row.nome}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-mute);">carregar &rarr;</span>
+      </div>`).join('');
+    lista.querySelectorAll('.peca-item').forEach(el=>{
+      el.addEventListener('click', ()=>carregarPecaPorNome(el.dataset.nome));
+    });
+  }catch(e){
+    console.error(e);
+    lista.innerHTML = `<div class="hint" style="margin-top:0;color:var(--danger);">Erro ao buscar peças.</div>`;
+  }
+}
+
+async function carregarPecaPorNome(nome){
+  if(!db) return;
+  try{
+    const { data, error } = await db.from('pecas_tubular').select('nome,dados').eq('nome', nome).single();
+    if(error) throw error;
+    $('nomePeca').value = data.nome;
+    Object.entries(data.dados).forEach(([id,val])=>{ if($(id)) $(id).value = val; });
+    calcular();
+    const status = $('statusSalvarPeca');
+    status.style.color = 'var(--ok)';
+    status.textContent = `Peça "${data.nome}" carregada.`;
+  }catch(e){
+    console.error(e);
+  }
+}
+
+$('btnSalvarPeca').addEventListener('click', salvarPecaAtual);
+$('buscaPeca').addEventListener('input', ()=>buscarPecas($('buscaPeca').value));
+buscarPecas('');
+</script>
+</body>
+</html>
